@@ -1,0 +1,41 @@
+- name: Configurar InfraMind
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Instalar Docker y Compose
+      become: true
+      apt:
+        name: [docker.io, docker-cli, docker-compose]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Docker activo al arrancar
+      become: true
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Usuario en el grupo docker
+      become: true
+      user:
+        name: "{{ lookup('env', 'USER') }}"
+        groups: docker
+        append: true
+
+    - name: Crear .env si no existe
+      shell: |
+        umask 077
+        printf 'DB_ROOT_PASSWORD=%s\nGRAFANA_PASSWORD=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 12)" > .env
+      args:
+        chdir: "{{ playbook_dir }}/.."
+        creates: .env
+
+    - name: Levantar el stack
+      become: true
+      command: docker compose up -d
+      args:
+        chdir: "{{ playbook_dir }}/.."
+      register: stack
+      changed_when: "'Started' in stack.stderr or 'Created' in stack.stderr"
