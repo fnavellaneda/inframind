@@ -38,3 +38,8 @@ Alloy accede al socket de Docker.
 ## Pendiente
 
 - Agente de IA
+
+## Agente
+
+`python3 agent/agent.py` lee Prometheus y Loki, consulta a Gemini y propone una acción
+de una lista cerrada. Solo la ejecuta si se aprueba.

@@ -29,6 +29,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prom_data:/prometheus
@@ -47,6 +48,7 @@ services:
 
   loki:
     image: grafana/loki:3.5.0
+    ports: ["127.0.0.1:3100:3100"]
     volumes:
       - loki_data:/loki
     restart: unless-stopped
